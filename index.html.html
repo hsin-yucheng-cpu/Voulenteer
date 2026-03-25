@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VolunteerConnect — Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --g1: #0A6640;
+    --g2: #12A05C;
+    --g3: #1ED47A;
+    --teal: #00C9A7;
+    --amber: #F4A523;
+    --red: #F25757;
+    --bg: #F5F7F4;
+    --surface: #FFFFFF;
+    --surface2: #F0F4F0;
+    --border: #E2E8E2;
+    --text: #111F17;
+    --text2: #4A5E52;
+    --text3: #8A9E92;
+    --shadow: 0 4px 24px rgba(10,102,64,0.10);
+    --shadow2: 0 2px 8px rgba(10,102,64,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* NAV BAR */
+  .app-nav {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    height: 58px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow2);
+  }
+  .app-nav .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 17px;
+    color: var(--g1);
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .logo-dot { width: 8px; height: 8px; background: var(--g3); border-radius: 50%; }
+
+  .nav-icon-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--text2); font-size: 20px; padding: 6px;
+    border-radius: 8px; transition: background 0.15s;
+    position: relative;
+  }
+  .nav-icon-btn:hover { background: var(--surface2); }
+  .nav-badge {
+    position: absolute; top: 2px; right: 2px;
+    width: 8px; height: 8px; background: var(--red);
+    border-radius: 50%; border: 2px solid white;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    z-index: 100;
+    box-shadow: 0 -4px 20px rgba(10,102,64,0.08);
+  }
+  .bnav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0 12px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    gap: 3px;
+    transition: all 0.2s;
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+  }
+  .bnav-item.active { color: var(--g1); }
+  .bnav-item .bnav-icon {
+    font-size: 20px;
+    transition: transform 0.2s;
+  }
+  .bnav-item.active .bnav-icon { transform: translateY(-2px); }
+  .bnav-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--g3); opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .bnav-item.active .bnav-dot { opacity: 1; }
+
+  /* SCREENS WRAPPER */
+  .screens-wrapper {
+    width: 100%;
+    max-width: 420px;
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 70px;
+  }
+
+  /* SCREEN */
+  .screen {
+    display: none;
+    flex-direction: column;
+    min-height: calc(100vh - 128px);
+    animation: fadeUp 0.3s ease;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===================== SCREEN 1 — ONBOARDING ===================== */
+  .onboard-hero {
+    background: linear-gradient(145deg, var(--g1) 0%, #084d30 100%);
+    padding: 48px 24px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .onboard-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(30,212,122,0.25) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .onboard-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: 20px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(0,201,167,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(30,212,122,0.15);
+    border: 1px solid rgba(30,212,122,0.3);
+    color: var(--g3);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 32px;
+    color: white;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-title span { color: var(--g3); }
+  .hero-sub {
+    color: rgba(255,255,255,0.7);
+    font-size: 14px;
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    padding: 20px 16px 0;
+  }
+  .stat-card {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--g1);
+  }
+  .stat-label {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text);
+    padding: 20px 16px 10px;
+  }
+
+  .cause-scroll {
+    display: flex;
+    gap: 10px;
+    padding: 0 16px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .cause-scroll::-webkit-scrollbar { display: none; }
+  .cause-chip {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .cause-chip:hover, .cause-chip.sel {
+    border-color: var(--g2);
+    background: #EBF9F3;
+  }
+  .cause-chip .cause-emoji { font-size: 24px; }
+  .cause-chip .cause-name { font-size: 11px; font-weight: 600; color: var(--text2); white-space: nowrap; }
+
+  .onboard-cta {
+    margin: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(10,102,64,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(10,102,64,0.4); }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--g1);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 15px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .btn-secondary:hover { border-color: var(--g2); background: #EBF9F3; }
+
+  .featured-missions { padding: 0 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .featured-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    gap: 12px;
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+  }
+  .featured-card:hover { box-shadow: var(--shadow); }
+  .feat-org-logo {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .feat-info { flex: 1; min-width: 0; }
+  .feat-title { font-weight: 600; font-size: 13px; color: var(--text); margin-bottom: 2px; }
+  .feat-org { font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+  .feat-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tag {
+    font-size: 10px; font-weight: 600;
+    padding: 2px 7px; border-radius: 6px;
+    text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .tag-green { background: #EBF9F3; color: var(--g1); }
+  .tag-teal { background: #E0F9F5; color: #008070; }
+  .tag-amber { background: #FEF5E4; color: #B87B0A; }
+  .tag-red { background: #FEEEEE; color: #C03030; }
+  .match-badge {
+    font-size: 10px; font-weight: 700;
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    color: white;
+    padding: 3px 8px; border-radius: 8px;
+    display: flex; align-items: center; gap: 4px;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+
+  /* ===================== SCREEN 2 — PROFILE ===================== */
+  .profile-cover {
+    background: linear-gradient(145deg, var(--g1), #084d30);
+    height: 120px;
+    position: relative;
+  }
+  .profile-avatar-wrap {
+    position: absolute;
+    bottom: -32px;
+    left: 20px;
+  }
+  .profile-avatar {
+    width: 72px; height: 72px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--teal), var(--g3));
+    border: 3px solid white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  }
+  .verified-badge {
+    position: absolute;
+    bottom: -4px; right: -4px;
+    background: var(--g2);
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    border: 2px solid white;
+  }
+  .profile-header {
+    padding: 40px 20px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .profile-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 22px;
+    color: var(--text); letter-spacing: -0.3px;
+  }
+  .profile-tagline { font-size: 13px; color: var(--text2); margin: 2px 0 10px; }
+  .profile-meta {
+    display: flex; gap: 12px; flex-wrap: wrap;
+  }
+  .profile-meta-item {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; color: var(--text3);
+  }
+
+  .impact-strip {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 1px; background: var(--border);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin-top: 16px;
+  }
+  .impact-item {
+    background: var(--surface);
+    padding: 14px 8px;
+    text-align: center;
+  }
+  .impact-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 20px;
+    color: var(--g1);
+  }
+  .impact-lbl { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+  .profile-section {
+    background: var(--surface);
+    margin-top: 10px;
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .ps-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 14px;
+    color: var(--text); margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .ps-edit { font-size: 11px; color: var(--g2); cursor: pointer; font-weight: 500; }
+
+  .skills-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+  .skill-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px; font-weight: 500;
+    color: var(--text2);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .skill-pill.top { background: #EBF9F3; border-color: #B8E8CC; color: var(--g1); }
+
+  .badge-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .badge-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex; align-items: center; gap: 8px;
+    flex: 1; min-width: 120px;
+  }
+  .badge-icon { font-size: 22px; }
+  .badge-info { flex: 1; }
+  .badge-name { font-size: 11px; font-weight: 600; color: var(--text); }
+  .badge-sub { font-size: 10px; color: var(--text3); }
+
+  .history-list { display: flex; flex-direction: column; gap: 12px; }
+  .hist-item { display: flex; gap: 10px; align-items: flex-start; }
+  .hist-logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+    background: var(--surface2); border: 1px solid var(--border);
+  }
+  .hist-info { flex: 1; }
+  .hist-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .hist-org { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .hist-dates { font-size: 10px; color: var(--text3); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+  .hist-hours {
+    background: #EBF9F3; color: var(--g1);
+    font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px; flex-shrink: 0; align-self: flex-start;
+  }
+
+  /* ===================== SCREEN 3 — MISSIONS ===================== */
+  .search-bar-wrap { padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .search-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 10px 14px;
+  }
+  .search-bar input {
+    flex: 1; border: none; background: none;
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: var(--text); outline: none;
+  }
+  .search-bar input::placeholder { color: var(--text3); }
+
+  .filter-scroll { display: flex; gap: 8px; padding: 10px 16px; overflow-x: auto; scrollbar-width: none; }
+  .filter-scroll::-webkit-scrollbar { display: none; }
+  .filter-pill {
+    flex-shrink: 0; padding: 6px 14px; border-radius: 20px;
+    border: 1.5px solid var(--border); background: var(--surface);
+    font-size: 12px; font-weight: 600; color: var(--text2);
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .filter-pill.active { background: var(--g1); color: white; border-color: var(--g1); }
+  .filter-pill:hover:not(.active) { border-color: var(--g2); background: #EBF9F3; }
+
+  .mission-list { padding: 0 16px 10px; display: flex; flex-direction: column; gap: 10px; }
+  .mission-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    cursor: pointer;
+    transition: box-shadow 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .mission-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+  .mission-card.strong-match { border-color: var(--g2); }
+  .mission-card.strong-match::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--g1), var(--g3));
+  }
+  .mc-top { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+  .mc-logo {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+    background: var(--surface2); border: 1px solid var(--border);
+  }
+  .mc-info { flex: 1; }
+  .mc-title { font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 2px; }
+  .mc-org { font-size: 12px; color: var(--text3); }
+  .mc-match { display: flex; align-items: center; gap: 5px; }
+  .match-strong {
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    color: white; font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 8px;
+    display: flex; align-items: center; gap: 3px;
+  }
+  .match-good { background: #EBF9F3; color: var(--g1); font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 8px; }
+  .save-btn { background: none; border: none; cursor: pointer; font-size: 18px; color: var(--text3); padding: 2px; }
+  .save-btn.saved { color: var(--amber); }
+
+  .mc-desc { font-size: 12px; color: var(--text2); line-height: 1.6; margin-bottom: 10px; }
+  .mc-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+  .mc-footer { display: flex; align-items: center; justify-content: space-between; }
+  .mc-meta { display: flex; gap: 10px; }
+  .mc-meta-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text3); }
+  .btn-apply {
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    color: white; border: none; border-radius: 10px;
+    padding: 8px 16px; font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 12px; cursor: pointer;
+    transition: all 0.2s; box-shadow: 0 2px 8px rgba(10,102,64,0.25);
+  }
+  .btn-apply:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(10,102,64,0.35); }
+
+  /* ===================== SCREEN 4 — DASHBOARD ===================== */
+  .dash-header {
+    background: linear-gradient(135deg, var(--g1), #084d30);
+    padding: 20px 20px 24px;
+  }
+  .dash-greeting { font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 4px; }
+  .dash-orgname {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 20px; color: white;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .dash-verified { background: var(--g3); color: var(--g1); font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 10px; padding: 16px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .kpi-card.accent {
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    border-color: transparent;
+  }
+  .kpi-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .kpi-card.accent .kpi-label { color: rgba(255,255,255,0.7); }
+  .kpi-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 28px; color: var(--g1);
+    display: flex; align-items: baseline; gap: 4px;
+  }
+  .kpi-card.accent .kpi-val { color: white; }
+  .kpi-unit { font-size: 14px; font-weight: 500; }
+  .kpi-delta {
+    font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; gap: 3px; margin-top: 4px;
+  }
+  .delta-up { color: var(--g2); }
+  .delta-down { color: var(--red); }
+
+  .candidates-section { padding: 0 16px 10px; }
+  .cs-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .cs-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; color: var(--text); }
+  .cs-filter { font-size: 12px; color: var(--g2); cursor: pointer; font-weight: 600; }
+
+  .cand-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .cand-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: background 0.15s;
+  }
+  .cand-row:last-child { border-bottom: none; }
+  .cand-row:hover { background: var(--surface2); }
+  .cand-av {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+    font-weight: 700; color: white;
+  }
+  .cand-info { flex: 1; min-width: 0; }
+  .cand-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .cand-role { font-size: 11px; color: var(--text3); }
+  .cand-score {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 15px;
+  }
+  .score-high { color: var(--g1); }
+  .score-mid { color: var(--amber); }
+  .cand-status {
+    font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 6px;
+  }
+  .status-new { background: #EBF9F3; color: var(--g1); }
+  .status-review { background: #FEF5E4; color: #B87B0A; }
+  .status-msg { background: #E0F9F5; color: #008070; }
+
+  .active-missions { padding: 0 16px 10px; }
+  .am-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; color: var(--text); margin-bottom: 12px; }
+  .am-list { display: flex; flex-direction: column; gap: 8px; }
+  .am-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .am-logo { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; background: var(--surface2); border: 1px solid var(--border); }
+  .am-info { flex: 1; }
+  .am-title2 { font-size: 13px; font-weight: 600; color: var(--text); }
+  .am-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .am-progress { margin-top: 8px; }
+  .progress-bar { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--g1), var(--g3)); border-radius: 3px; transition: width 0.5s; }
+  .progress-label { font-size: 10px; color: var(--text3); display: flex; justify-content: space-between; }
+
+  /* ===================== SCREEN 5 — MESSAGING ===================== */
+  .msg-list { display: flex; flex-direction: column; }
+  .msg-thread {
+    display: flex; gap: 12px; padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: background 0.15s;
+    position: relative;
+  }
+  .msg-thread:hover { background: var(--surface2); }
+  .msg-thread.unread { background: #EBF9F3; }
+  .msg-av {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+    background: var(--surface2); border: 1px solid var(--border);
+    font-weight: 700;
+  }
+  .msg-info { flex: 1; min-width: 0; }
+  .msg-name { font-size: 14px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .unread-dot { width: 8px; height: 8px; background: var(--g2); border-radius: 50%; flex-shrink: 0; }
+  .msg-preview { font-size: 12px; color: var(--text3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msg-thread.unread .msg-preview { color: var(--text2); font-weight: 500; }
+  .msg-time { font-size: 11px; color: var(--text3); flex-shrink: 0; }
+  .msg-mission-tag { font-size: 10px; background: var(--surface2); color: var(--text3); padding: 2px 7px; border-radius: 6px; margin-top: 4px; display: inline-block; }
+
+  /* CHAT VIEW */
+  .chat-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .back-btn { background: none; border: none; cursor: pointer; font-size: 20px; color: var(--text2); padding: 4px; }
+  .chat-av { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; background: var(--surface2); border: 1px solid var(--border); }
+  .chat-name { font-weight: 600; font-size: 14px; color: var(--text); }
+  .chat-status { font-size: 11px; color: var(--g2); display: flex; align-items: center; gap: 4px; }
+  .online-dot { width: 6px; height: 6px; background: var(--g3); border-radius: 50%; }
+
+  .chat-messages {
+    flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    background: var(--bg); overflow-y: auto;
+    min-height: 300px;
+  }
+  .msg-bubble-wrap { display: flex; flex-direction: column; }
+  .msg-bubble-wrap.mine { align-items: flex-end; }
+  .msg-bubble {
+    max-width: 78%; padding: 10px 14px;
+    border-radius: 18px; font-size: 13px; line-height: 1.6;
+  }
+  .msg-bubble.them { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
+  .msg-bubble.mine { background: linear-gradient(135deg, var(--g1), var(--g2)); color: white; border-bottom-right-radius: 4px; }
+  .msg-time2 { font-size: 10px; color: var(--text3); margin-top: 3px; padding: 0 4px; }
+  .msg-sender { font-size: 10px; font-weight: 600; color: var(--g2); margin-bottom: 3px; padding: 0 4px; }
+
+  .chat-input-bar {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .chat-input {
+    flex: 1; background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 22px; padding: 10px 16px;
+    font-family: 'DM Sans', sans-serif; font-size: 13px;
+    color: var(--text); outline: none;
+    transition: border-color 0.2s;
+  }
+  .chat-input:focus { border-color: var(--g2); }
+  .send-btn {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--g1), var(--g2));
+    border: none; border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 16px;
+    transition: all 0.2s; box-shadow: 0 2px 8px rgba(10,102,64,0.3);
+    flex-shrink: 0;
+  }
+  .send-btn:hover { transform: scale(1.08); box-shadow: 0 4px 12px rgba(10,102,64,0.4); }
+
+  .hidden { display: none; }
+
+  /* ONBOARDING FLOW */
+  .onboard-step { display: none; }
+  .onboard-step.active { display: block; }
+
+  /* MISC */
+  .divider { height: 10px; background: var(--surface2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  .empty-msg { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 13px; }
+  .empty-msg .empty-icon { font-size: 40px; margin-bottom: 10px; }
+
+  /* Toasts */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--g1); color: white; font-size: 13px; font-weight: 600;
+    padding: 10px 20px; border-radius: 20px;
+    box-shadow: 0 4px 16px rgba(10,102,64,0.4);
+    opacity: 0; transition: all 0.3s; z-index: 200;
+    pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="app-nav">
+  <div class="logo"><div class="logo-dot"></div>VolunteerConnect</div>
+  <div style="display:flex;gap:4px">
+    <button class="nav-icon-btn" onclick="goToScreen('messaging')">💬<span class="nav-badge"></span></button>
+    <button class="nav-icon-btn" onclick="goToScreen('profile')">👤</button>
+  </div>
+</nav>
+
+<!-- SCREENS WRAPPER -->
+<div class="screens-wrapper">
+
+  <!-- ========== SCREEN 1: ONBOARDING ========== -->
+  <div class="screen active" id="screen-home">
+    <!-- Step 0: Hero -->
+    <div id="onb-hero">
+      <div class="onboard-hero">
+        <div class="hero-tag">🌱 New · Join 22M+ volunteers</div>
+        <div class="hero-title">Make your<br>skills count <span>for good.</span></div>
+        <div class="hero-sub">Create your volunteer profile and get contacted by organizations that need exactly what you have to offer.</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num">4.2K</div>
+          <div class="stat-label">Missions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">1.8K</div>
+          <div class="stat-label">Organizations</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">98%</div>
+          <div class="stat-label">Satisfaction</div>
+        </div>
+      </div>
+
+      <div class="section-title">Pick your causes</div>
+      <div class="cause-scroll">
+        <div class="cause-chip sel" onclick="toggleCause(this)"><div class="cause-emoji">🌍</div><div class="cause-name">Environment</div></div>
+        <div class="cause-chip" onclick="toggleCause(this)"><div class="cause-emoji">🍎</div><div class="cause-name">Food</div></div>
+        <div class="cause-chip" onclick="toggleCause(this)"><div class="cause-emoji">📚</div><div class="cause-name">Education</div></div>
+        <div class="cause-chip" onclick="toggleCause(this)"><div class="cause-emoji">🏥</div><div class="cause-name">Health</div></div>
+        <div class="cause-chip" onclick="toggleCause(this)"><div class="cause-emoji">🤝</div><div class="cause-name">Inclusion</div></div>
+        <div class="cause-chip" onclick="toggleCause(this)"><div class="cause-emoji">🐾</div><div class="cause-name">Animals</div></div>
+      </div>
+
+      <div class="onboard-cta">
+        <button class="btn-primary" onclick="goToScreen('missions')">🔍 &nbsp;Browse Missions</button>
+        <button class="btn-secondary" onclick="goToScreen('profile')">Create My Profile →</button>
+      </div>
+
+      <div class="section-title">Featured Missions</div>
+      <div class="featured-missions">
+        <div class="featured-card" onclick="goToScreen('missions')">
+          <div class="feat-org-logo" style="background:#EBF9F3">🌳</div>
+          <div class="feat-info">
+            <div class="feat-title">Urban Reforestation Helper</div>
+            <div class="feat-org">GreenCity Paris · Île-de-France</div>
+            <div class="feat-tags">
+              <span class="tag tag-green">Environment</span>
+              <span class="tag tag-teal">Weekends</span>
+            </div>
+          </div>
+          <div class="match-badge">⚡ 96%</div>
+        </div>
+        <div class="featured-card" onclick="goToScreen('missions')">
+          <div class="feat-org-logo" style="background:#FEF5E4">📦</div>
+          <div class="feat-info">
+            <div class="feat-title">Food Bank Logistics</div>
+            <div class="feat-org">Banque Alimentaire · Paris</div>
+            <div class="feat-tags">
+              <span class="tag tag-amber">Food</span>
+              <span class="tag tag-teal">Flexible</span>
+            </div>
+          </div>
+          <div class="match-badge">⚡ 88%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 2: PROFILE ========== -->
+  <div class="screen" id="screen-profile">
+    <div class="profile-cover">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar">😊
+          <div class="verified-badge">✓</div>
+        </div>
+      </div>
+    </div>
+    <div class="profile-header">
+      <div class="profile-name">Sophie Martin</div>
+      <div class="profile-tagline">UX Designer · Passionate about social impact</div>
+      <div class="profile-meta">
+        <span class="profile-meta-item">📍 Paris, France</span>
+        <span class="profile-meta-item">🗣 EN · FR · ES</span>
+        <span class="profile-meta-item">📅 Weekends</span>
+      </div>
+      <div class="impact-strip">
+        <div class="impact-item"><div class="impact-num">247</div><div class="impact-lbl">Hours</div></div>
+        <div class="impact-item"><div class="impact-num">12</div><div class="impact-lbl">Missions</div></div>
+        <div class="impact-item"><div class="impact-num">4.9 ⭐</div><div class="impact-lbl">Rating</div></div>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <div class="ps-title">About <span class="ps-edit">Edit</span></div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7">UX Designer with 4 years of experience. I love using my skills to help organizations communicate better and create meaningful user experiences for social good. Available on weekends and occasionally on Friday afternoons.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="profile-section">
+      <div class="ps-title">Top Skills <span class="ps-edit">Edit</span></div>
+      <div class="skills-grid">
+        <span class="skill-pill top">🎨 UX Design</span>
+        <span class="skill-pill top">📊 Data Viz</span>
+        <span class="skill-pill top">🌿 Figma</span>
+        <span class="skill-pill">💻 HTML/CSS</span>
+        <span class="skill-pill">📸 Photography</span>
+        <span class="skill-pill">🗣 Public Speaking</span>
+        <span class="skill-pill">📋 Project Mgmt</span>
+        <span class="skill-pill">🌍 Translation (FR/EN)</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="profile-section">
+      <div class="ps-title">Badges Earned</div>
+      <div class="badge-row">
+        <div class="badge-card">
+          <div class="badge-icon">🌟</div>
+          <div class="badge-info">
+            <div class="badge-name">Star Volunteer</div>
+            <div class="badge-sub">200+ hours</div>
+          </div>
+        </div>
+        <div class="badge-card">
+          <div class="badge-icon">🔥</div>
+          <div class="badge-info">
+            <div class="badge-name">On a Roll</div>
+            <div class="badge-sub">5 missions in a row</div>
+          </div>
+        </div>
+      </div>
+      <div class="badge-row" style="margin-top:8px">
+        <div class="badge-card">
+          <div class="badge-icon">💪</div>
+          <div class="badge-info">
+            <div class="badge-name">Skill Champion</div>
+            <div class="badge-sub">UX top 10%</div>
+          </div>
+        </div>
+        <div class="badge-card">
+          <div class="badge-icon">🤝</div>
+          <div class="badge-info">
+            <div class="badge-name">Team Player</div>
+            <div class="badge-sub">Rated by 10 orgs</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="profile-section">
+      <div class="ps-title">Mission History <span class="ps-edit">Add</span></div>
+      <div class="history-list">
+        <div class="hist-item">
+          <div class="hist-logo">🌳</div>
+          <div class="hist-info">
+            <div class="hist-title">UX Redesign — Donation Platform</div>
+            <div class="hist-org">GreenCity Paris</div>
+            <div class="hist-dates">🗓 Jan 2025 – Mar 2025</div>
+          </div>
+          <div class="hist-hours">48h</div>
+        </div>
+        <div class="hist-item">
+          <div class="hist-logo">📚</div>
+          <div class="hist-info">
+            <div class="hist-title">Digital Literacy Workshop Facilitator</div>
+            <div class="hist-org">Bibliothèque Nationale</div>
+            <div class="hist-dates">🗓 Sep 2024 – Dec 2024</div>
+          </div>
+          <div class="hist-hours">36h</div>
+        </div>
+        <div class="hist-item">
+          <div class="hist-logo">🍎</div>
+          <div class="hist-info">
+            <div class="hist-title">Communication & Poster Design</div>
+            <div class="hist-org">Banque Alimentaire de Paris</div>
+            <div class="hist-dates">🗓 Apr 2024 – Jun 2024</div>
+          </div>
+          <div class="hist-hours">24h</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 3: MISSIONS ========== -->
+  <div class="screen" id="screen-missions">
+    <div class="search-bar-wrap">
+      <div class="search-bar">
+        <span style="font-size:16px">🔍</span>
+        <input type="text" placeholder="Search missions, skills, causes…" id="searchInput" oninput="filterMissions()">
+        <span style="font-size:16px;cursor:pointer;color:var(--text3)" onclick="document.getElementById('searchInput').value='';filterMissions()">✕</span>
+      </div>
+    </div>
+    <div class="filter-scroll">
+      <div class="filter-pill active" onclick="setFilter(this,'all')">All</div>
+      <div class="filter-pill" onclick="setFilter(this,'match')">⚡ Best Match</div>
+      <div class="filter-pill" onclick="setFilter(this,'env')">🌍 Environment</div>
+      <div class="filter-pill" onclick="setFilter(this,'edu')">📚 Education</div>
+      <div class="filter-pill" onclick="setFilter(this,'food')">🍎 Food</div>
+      <div class="filter-pill" onclick="setFilter(this,'health')">🏥 Health</div>
+    </div>
+    <div style="padding:6px 16px 2px;font-size:12px;color:var(--text3)">24 missions · Paris & remote</div>
+
+    <div class="mission-list" id="missionList">
+      <!-- Mission 1 -->
+      <div class="mission-card strong-match" data-cat="env match">
+        <div class="mc-top">
+          <div class="mc-logo" style="background:#EBF9F3">🌳</div>
+          <div class="mc-info">
+            <div class="mc-title">UX Designer for Donation Platform</div>
+            <div class="mc-org">GreenCity Paris · Île-de-France</div>
+          </div>
+          <div class="mc-match">
+            <div class="match-strong">⚡ 96% Match</div>
+            <button class="save-btn saved" onclick="toggleSave(this)">🔖</button>
+          </div>
+        </div>
+        <div class="mc-desc">Redesign the donation flow of our web app to maximize conversion. You'll work closely with our product team and have full creative freedom. Remote-friendly, 2–4h/week.</div>
+        <div class="mc-tags">
+          <span class="tag tag-green">UX Design</span>
+          <span class="tag tag-teal">Remote</span>
+          <span class="tag tag-amber">Figma</span>
+        </div>
+        <div class="mc-footer">
+          <div class="mc-meta">
+            <span class="mc-meta-item">📅 Flexible</span>
+            <span class="mc-meta-item">⏱ 8 weeks</span>
+          </div>
+          <button class="btn-apply" onclick="showToast('Application sent! ✓')">Quick Apply</button>
+        </div>
+      </div>
+
+      <!-- Mission 2 -->
+      <div class="mission-card strong-match" data-cat="food match">
+        <div class="mc-top">
+          <div class="mc-logo" style="background:#FEF5E4">📦</div>
+          <div class="mc-info">
+            <div class="mc-title">Communication Design Lead</div>
+            <div class="mc-org">Banque Alimentaire · Paris 15e</div>
+          </div>
+          <div class="mc-match">
+            <div class="match-strong">⚡ 88% Match</div>
+            <button class="save-btn" onclick="toggleSave(this)">🔖</button>
+          </div>
+        </div>
+        <div class="mc-desc">Create posters, social media visuals, and a new brand identity booklet for our annual food drive campaign. Strong graphic design skills required.</div>
+        <div class="mc-tags">
+          <span class="tag tag-amber">Graphic Design</span>
+          <span class="tag tag-green">On-site</span>
+          <span class="tag tag-teal">Weekends</span>
+        </div>
+        <div class="mc-footer">
+          <div class="mc-meta">
+            <span class="mc-meta-item">📅 Oct–Nov 2025</span>
+            <span class="mc-meta-item">⏱ 3 weekends</span>
+          </div>
+          <button class="btn-apply" onclick="showToast('Application sent! ✓')">Quick Apply</button>
+        </div>
+      </div>
+
+      <!-- Mission 3 -->
+      <div class="mission-card" data-cat="edu">
+        <div class="mc-top">
+          <div class="mc-logo" style="background:#EEF2FF">📚</div>
+          <div class="mc-info">
+            <div class="mc-title">Digital Literacy Workshop Facilitator</div>
+            <div class="mc-org">Bibliothèque Nationale · Paris</div>
+          </div>
+          <div class="mc-match">
+            <div class="match-good">74% Match</div>
+            <button class="save-btn" onclick="toggleSave(this)">🔖</button>
+          </div>
+        </div>
+        <div class="mc-desc">Lead 4 workshops for seniors on smartphone basics, internet safety, and digital tools. Patience and clear communication are key. Materials provided.</div>
+        <div class="mc-tags">
+          <span class="tag tag-teal">Teaching</span>
+          <span class="tag tag-green">On-site</span>
+        </div>
+        <div class="mc-footer">
+          <div class="mc-meta">
+            <span class="mc-meta-item">📅 Saturdays</span>
+            <span class="mc-meta-item">⏱ 4 sessions</span>
+          </div>
+          <button class="btn-apply" onclick="showToast('Application sent! ✓')">Quick Apply</button>
+        </div>
+      </div>
+
+      <!-- Mission 4 -->
+      <div class="mission-card" data-cat="health">
+        <div class="mc-top">
+          <div class="mc-logo" style="background:#FEEEEE">🏥</div>
+          <div class="mc-info">
+            <div class="mc-title">App UI Audit for Patient Portal</div>
+            <div class="mc-org">Hôpital Necker · Paris</div>
+          </div>
+          <div class="mc-match">
+            <div class="match-good">81% Match</div>
+            <button class="save-btn" onclick="toggleSave(this)">🔖</button>
+          </div>
+        </div>
+        <div class="mc-desc">Review the UX of our patient-facing portal and provide a detailed accessibility audit report with actionable recommendations. Fully remote, 10h total.</div>
+        <div class="mc-tags">
+          <span class="tag tag-red">Health</span>
+          <span class="tag tag-teal">Remote</span>
+          <span class="tag tag-amber">Accessibility</span>
+        </div>
+        <div class="mc-footer">
+          <div class="mc-meta">
+            <span class="mc-meta-item">📅 Anytime</span>
+            <span class="mc-meta-item">⏱ 10h total</span>
+          </div>
+          <button class="btn-apply" onclick="showToast('Application sent! ✓')">Quick Apply</button>
+        </div>
+      </div>
+
+      <!-- Mission 5 -->
+      <div class="mission-card" data-cat="env">
+        <div class="mc-top">
+          <div class="mc-logo" style="background:#E0F2F1">♻️</div>
+          <div class="mc-info">
+            <div class="mc-title">Recycling Awareness Campaign</div>
+            <div class="mc-org">Zero Waste France · National</div>
+          </div>
+          <div class="mc-match">
+            <div class="match-good">69% Match</div>
+            <button class="save-btn" onclick="toggleSave(this)">🔖</button>
+          </div>
+        </div>
+        <div class="mc-desc">Create engaging short-form video content (Reels / TikTok style) educating the public on recycling best practices. Creative and video editing skills needed.</div>
+        <div class="mc-tags">
+          <span class="tag tag-green">Video</span>
+          <span class="tag tag-teal">Remote</span>
+          <span class="tag tag-green">Social Media</span>
+        </div>
+        <div class="mc-footer">
+          <div class="mc-meta">
+            <span class="mc-meta-item">📅 Flexible</span>
+            <span class="mc-meta-item">⏱ 6 weeks</span>
+          </div>
+          <button class="btn-apply" onclick="showToast('Application sent! ✓')">Quick Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 4: DASHBOARD ========== -->
+  <div class="screen" id="screen-dashboard">
+    <div class="dash-header">
+      <div class="dash-greeting">Good morning 👋</div>
+      <div class="dash-orgname">GreenCity Paris <span class="dash-verified">✓ Verified</span></div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card accent">
+        <div class="kpi-label">Active Candidates</div>
+        <div class="kpi-val">47<span class="kpi-unit">profiles</span></div>
+        <div class="kpi-delta delta-up">▲ +12 this week</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Match Score</div>
+        <div class="kpi-val" style="color:var(--g1)">84<span class="kpi-unit">%</span></div>
+        <div class="kpi-delta delta-up">▲ +6pts vs last month</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Missions</div>
+        <div class="kpi-val" style="color:var(--g1)">3</div>
+        <div class="kpi-delta" style="color:var(--text3)">→ 1 closing soon</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Hours Contributed</div>
+        <div class="kpi-val" style="color:var(--g1)">342<span class="kpi-unit">h</span></div>
+        <div class="kpi-delta delta-up">▲ +48h this month</div>
+      </div>
+    </div>
+
+    <div class="candidates-section">
+      <div class="cs-header">
+        <div class="cs-title">Top Candidates</div>
+        <div class="cs-filter" onclick="showToast('Filter panel coming in V2 🚀')">Filter ▾</div>
+      </div>
+      <div class="cand-table">
+        <div class="cand-row" onclick="goToScreen('messaging')">
+          <div class="cand-av" style="background:linear-gradient(135deg,#0A6640,#12A05C)">SM</div>
+          <div class="cand-info">
+            <div class="cand-name">Sophie Martin</div>
+            <div class="cand-role">UX Designer · Paris</div>
+          </div>
+          <div class="cand-score score-high">96%</div>
+          <div class="cand-status status-new">New</div>
+        </div>
+        <div class="cand-row" onclick="goToScreen('messaging')">
+          <div class="cand-av" style="background:linear-gradient(135deg,#00796B,#00C9A7)">TL</div>
+          <div class="cand-info">
+            <div class="cand-name">Thomas Leclerc</div>
+            <div class="cand-role">Graphic Designer · Lyon</div>
+          </div>
+          <div class="cand-score score-high">89%</div>
+          <div class="cand-status status-msg">Messaging</div>
+        </div>
+        <div class="cand-row" onclick="goToScreen('messaging')">
+          <div class="cand-av" style="background:linear-gradient(135deg,#F4A523,#F4C25A)">AB</div>
+          <div class="cand-info">
+            <div class="cand-name">Amina Benali</div>
+            <div class="cand-role">Project Manager · Paris</div>
+          </div>
+          <div class="cand-score score-high">82%</div>
+          <div class="cand-status status-review">In Review</div>
+        </div>
+        <div class="cand-row" onclick="goToScreen('messaging')">
+          <div class="cand-av" style="background:linear-gradient(135deg,#5C6BC0,#7986CB)">JD</div>
+          <div class="cand-info">
+            <div class="cand-name">Jules Dupont</div>
+            <div class="cand-role">Web Developer · Remote</div>
+          </div>
+          <div class="cand-score score-mid">74%</div>
+          <div class="cand-status status-new">New</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="active-missions">
+      <div class="am-title">Active Missions</div>
+      <div class="am-list">
+        <div class="am-card">
+          <div class="am-logo">🎨</div>
+          <div class="am-info">
+            <div class="am-title2">UX Designer for Donation Platform</div>
+            <div class="am-sub">18 applicants · Closes Jun 30</div>
+            <div class="am-progress">
+              <div class="progress-label"><span>Slots filled</span><span>3 / 5</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="am-card">
+          <div class="am-logo">🌳</div>
+          <div class="am-info">
+            <div class="am-title2">Weekend Reforestation Team</div>
+            <div class="am-sub">31 applicants · Closes Jul 15</div>
+            <div class="am-progress">
+              <div class="progress-label"><span>Slots filled</span><span>8 / 10</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="am-card">
+          <div class="am-logo">📊</div>
+          <div class="am-info">
+            <div class="am-title2">Data Analyst for Impact Report</div>
+            <div class="am-sub">7 applicants · Closes Aug 1</div>
+            <div class="am-progress">
+              <div class="progress-label"><span>Slots filled</span><span>1 / 2</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 5: MESSAGING ========== -->
+  <div class="screen" id="screen-messaging">
+
+    <!-- Thread List (default) -->
+    <div id="msg-list-view">
+      <div style="padding:14px 16px;background:var(--surface);border-bottom:1px solid var(--border)">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--text)">Messages</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px">3 unread</div>
+      </div>
+      <div class="msg-list">
+        <div class="msg-thread unread" onclick="openChat('greencity')">
+          <div class="msg-av" style="background:#EBF9F3">🌳</div>
+          <div class="msg-info">
+            <div class="msg-name">GreenCity Paris <span class="unread-dot"></span></div>
+            <div class="msg-preview">We loved your profile! Could we schedule a quick call to discuss the UX mission?</div>
+            <div class="msg-mission-tag">re: UX Designer for Donation Platform</div>
+          </div>
+          <div class="msg-time">2m</div>
+        </div>
+        <div class="msg-thread unread" onclick="openChat('banque')">
+          <div class="msg-av" style="background:#FEF5E4">📦</div>
+          <div class="msg-info">
+            <div class="msg-name">Banque Alimentaire <span class="unread-dot"></span></div>
+            <div class="msg-preview">Bonjour Sophie! We saw your graphic design skills and think you'd be perfect for our campaign…</div>
+            <div class="msg-mission-tag">re: Communication Design Lead</div>
+          </div>
+          <div class="msg-time">1h</div>
+        </div>
+        <div class="msg-thread" onclick="openChat('bibliotheque')">
+          <div class="msg-av" style="background:#EEF2FF">📚</div>
+          <div class="msg-info">
+            <div class="msg-name">Bibliothèque Nationale</div>
+            <div class="msg-preview">You: Thank you for reaching out! I'm very interested in the workshop facilitator role.</div>
+            <div class="msg-mission-tag">re: Digital Literacy Workshops</div>
+          </div>
+          <div class="msg-time">2d</div>
+        </div>
+        <div class="msg-thread unread" onclick="openChat('necker')">
+          <div class="msg-av" style="background:#FEEEEE">🏥</div>
+          <div class="msg-info">
+            <div class="msg-name">Hôpital Necker <span class="unread-dot"></span></div>
+            <div class="msg-preview">Your accessibility expertise caught our eye. We'd love to discuss the patient portal audit…</div>
+            <div class="msg-mission-tag">re: App UI Audit for Patient Portal</div>
+          </div>
+          <div class="msg-time">3d</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat View (hidden) -->
+    <div id="chat-view" class="hidden" style="display:flex;flex-direction:column;height:calc(100vh - 128px)">
+      <div class="chat-header">
+        <button class="back-btn" onclick="closeChat()">←</button>
+        <div class="chat-av" id="chatAvatar">🌳</div>
+        <div style="flex:1">
+          <div class="chat-name" id="chatName">GreenCity Paris</div>
+          <div class="chat-status"><span class="online-dot"></span> Active now · re: UX Design Mission</div>
+        </div>
+        <button class="nav-icon-btn" onclick="showToast('Profile viewed 👀')">👁</button>
+      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-bar">
+        <input class="chat-input" id="chatInput" type="text" placeholder="Write a message…" onkeypress="if(event.key==='Enter')sendMsg()">
+        <button class="send-btn" onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- end screens-wrapper -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bnav-item active" id="bnav-home" onclick="goToScreen('home')">
+    <span class="bnav-icon">🏠</span>
+    <span>Home</span>
+    <div class="bnav-dot"></div>
+  </button>
+  <button class="bnav-item" id="bnav-missions" onclick="goToScreen('missions')">
+    <span class="bnav-icon">🔍</span>
+    <span>Missions</span>
+    <div class="bnav-dot"></div>
+  </button>
+  <button class="bnav-item" id="bnav-profile" onclick="goToScreen('profile')">
+    <span class="bnav-icon">👤</span>
+    <span>Profile</span>
+    <div class="bnav-dot"></div>
+  </button>
+  <button class="bnav-item" id="bnav-dashboard" onclick="goToScreen('dashboard')">
+    <span class="bnav-icon">📊</span>
+    <span>Dashboard</span>
+    <div class="bnav-dot"></div>
+  </button>
+  <button class="bnav-item" id="bnav-messaging" onclick="goToScreen('messaging')">
+    <span class="bnav-icon">💬</span>
+    <span>Messages</span>
+    <div class="bnav-dot"></div>
+  </button>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---- Navigation ----
+  function goToScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+    const screen = document.getElementById('screen-' + name);
+    if (screen) screen.classList.add('active');
+    const btn = document.getElementById('bnav-' + name);
+    if (btn) btn.classList.add('active');
+    // scroll to top
+    document.querySelector('.screens-wrapper').scrollTop = 0;
+    // close chat if navigating away from messaging
+    if (name !== 'messaging') closeChat();
+  }
+
+  // ---- Causes ----
+  function toggleCause(el) { el.classList.toggle('sel'); }
+
+  // ---- Mission filter ----
+  let currentFilter = 'all';
+  function setFilter(el, cat) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    currentFilter = cat;
+    filterMissions();
+  }
+  function filterMissions() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('.mission-card').forEach(card => {
+      const cats = card.dataset.cat || '';
+      const text = card.innerText.toLowerCase();
+      const catMatch = currentFilter === 'all' || cats.includes(currentFilter);
+      const textMatch = !q || text.includes(q);
+      card.style.display = catMatch && textMatch ? 'block' : 'none';
+    });
+  }
+
+  // ---- Save ----
+  function toggleSave(btn) {
+    btn.classList.toggle('saved');
+    showToast(btn.classList.contains('saved') ? 'Saved! 🔖' : 'Removed from saved');
+    event.stopPropagation();
+  }
+
+  // ---- Toast ----
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ---- Messaging / Chat ----
+  const conversations = {
+    greencity: {
+      name: 'GreenCity Paris',
+      avatar: '🌳',
+      msgs: [
+        { from: 'them', text: "Hello Sophie! We came across your profile and were really impressed by your UX background.", time: '10:02' },
+        { from: 'them', text: "We have a 2-month mission redesigning our donation platform and think you'd be a perfect fit. Your match score is 96%! 🎉", time: '10:03' },
+        { from: 'mine', text: "Hi! Thank you so much — I'm really excited about GreenCity's work. I'd love to hear more about the mission!", time: '10:15' },
+        { from: 'them', text: "Wonderful! Could we schedule a 20-minute call this week? We're flexible on timing.", time: '10:17' },
+      ]
+    },
+    banque: {
+      name: 'Banque Alimentaire',
+      avatar: '📦',
+      msgs: [
+        { from: 'them', text: "Bonjour Sophie! We saw your graphic design portfolio and think you'd be perfect for our annual food drive campaign.", time: 'Yesterday' },
+        { from: 'them', text: "The mission involves creating posters, social media visuals, and a brand identity booklet. 3 weekends in Oct/Nov.", time: 'Yesterday' },
+      ]
+    },
+    bibliotheque: {
+      name: 'Bibliothèque Nationale',
+      avatar: '📚',
+      msgs: [
+        { from: 'them', text: "Hello! We're looking for a facilitator for our digital literacy workshop series for seniors.", time: '2 days ago' },
+        { from: 'mine', text: "Thank you for reaching out! I'm very interested in the workshop facilitator role. I have experience teaching digital tools to non-technical users.", time: '2 days ago' },
+        { from: 'them', text: "That's great! We'll send over the full brief. Would you like to meet the team at the library first?", time: '2 days ago' },
+      ]
+    },
+    necker: {
+      name: 'Hôpital Necker',
+      avatar: '🏥',
+      msgs: [
+        { from: 'them', text: "Hi Sophie, your accessibility expertise caught our eye. We have a 10-hour accessibility audit project for our patient portal.", time: '3 days ago' },
+      ]
+    }
+  };
+
+  let currentChat = null;
+
+  function openChat(id) {
+    currentChat = id;
+    const conv = conversations[id];
+    document.getElementById('chatName').textContent = conv.name;
+    document.getElementById('chatAvatar').textContent = conv.avatar;
+
+    const msgContainer = document.getElementById('chatMessages');
+    msgContainer.innerHTML = '';
+    conv.msgs.forEach(m => appendBubble(m.from, m.text, m.time));
+
+    document.getElementById('msg-list-view').classList.add('hidden');
+    const cv = document.getElementById('chat-view');
+    cv.classList.remove('hidden');
+    cv.style.display = 'flex';
+    msgContainer.scrollTop = msgContainer.scrollHeight;
+  }
+
+  function closeChat() {
+    document.getElementById('msg-list-view').classList.remove('hidden');
+    const cv = document.getElementById('chat-view');
+    cv.classList.add('hidden');
+    cv.style.display = 'none';
+    currentChat = null;
+  }
+
+  function appendBubble(from, text, time) {
+    const msgContainer = document.getElementById('chatMessages');
+    const wrap = document.createElement('div');
+    wrap.className = 'msg-bubble-wrap ' + (from === 'mine' ? 'mine' : '');
+    const conv = currentChat ? conversations[currentChat] : null;
+    if (from === 'them' && conv) {
+      const sender = document.createElement('div');
+      sender.className = 'msg-sender';
+      sender.textContent = conv.name;
+      wrap.appendChild(sender);
+    }
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble ' + from;
+    bubble.textContent = text;
+    wrap.appendChild(bubble);
+    const t = document.createElement('div');
+    t.className = 'msg-time2';
+    t.textContent = time || 'Just now';
+    wrap.appendChild(t);
+    msgContainer.appendChild(wrap);
+    msgContainer.scrollTop = msgContainer.scrollHeight;
+  }
+
+  function sendMsg() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text || !currentChat) return;
+    input.value = '';
+    appendBubble('mine', text, 'Just now');
+    // Auto-reply
+    setTimeout(() => {
+      const replies = [
+        "That sounds great! We'll get back to you shortly 😊",
+        "Perfect, we'll send over the details!",
+        "Thank you for your message. Looking forward to working with you!",
+        "Wonderful! Can we schedule a call to discuss further?",
+      ];
+      const reply = replies[Math.floor(Math.random() * replies.length)];
+      appendBubble('them', reply, 'Just now');
+    }, 1200);
+  }
+</script>
+</body>
+</html>
